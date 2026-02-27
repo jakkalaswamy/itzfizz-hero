@@ -1,0 +1,398 @@
+/* ============================================================
+   ITZFIZZ — Hero Scroll Animation
+   style.css
+   ============================================================ */
+
+
+/* ── 1. CSS VARIABLES (Design Tokens) ─────────────────────── */
+:root {
+  --color-bg:         #08090b;
+  --color-bg-alt:     #0d0f12;
+  --color-accent:     #d4f241;          /* lime — brand colour */
+  --color-accent-dim: rgba(212,242,65,0.12);
+  --color-text:       #f2efe8;
+  --color-muted:      rgba(242,239,232,0.4);
+  --color-rule:       rgba(255,255,255,0.07);
+
+  --font-display:     'Anton', sans-serif;
+  --font-body:        'Syne', sans-serif;
+  --font-mono:        'DM Mono', monospace;
+
+  --scroll-spacer-h:  500vh;            /* scroll travel distance */
+  --scrub-lag:        1.8;              /* GSAP scrub inertia     */
+}
+
+
+/* ── 2. RESET ──────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+
+/* ── 3. SCROLL PROGRESS BAR ────────────────────────────────── */
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;                            /* updated by JS */
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+  z-index: 9999;
+  transition: width 0.05s linear;
+}
+
+
+/* ── 4. SCROLL SPACER ──────────────────────────────────────── */
+/* Gives the page its scrollable height while #hero stays sticky */
+#pin-spacer {
+  height: var(--scroll-spacer-h);
+}
+
+
+/* ── 5. HERO SECTION ───────────────────────────────────────── */
+#hero {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* Subtle film-grain texture overlay */
+#hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 50;
+}
+
+
+/* ── 6. TOP NAVIGATION ─────────────────────────────────────── */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 48px;
+  opacity: 0;                           /* animated in by GSAP */
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+}
+
+.nav-list {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-list a {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav-list a:hover {
+  color: var(--color-text);
+}
+
+
+/* ── 7. HEADLINE ───────────────────────────────────────────── */
+.headline-wrap {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 20;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 8.5vw, 9.5rem);
+  letter-spacing: 0.28em;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+/* Individual character wrapper — enables per-letter stagger */
+.ch {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+/* Inner element that slides up on load */
+.ch-inner {
+  display: inline-block;
+  transform: translateY(105%);          /* starts hidden below  */
+  opacity: 0;                           /* animated by GSAP     */
+}
+
+/* Accent color for "ITZFIZZ" */
+.hl-accent {
+  color: var(--color-accent);
+}
+
+/* Decorative rule that expands on load */
+.hl-rule {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    transparent
+  );
+  margin: 16px auto 0;
+}
+
+
+/* ── 8. CAR (MAIN VISUAL) ──────────────────────────────────── */
+.car-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);     /* GSAP overrides this  */
+  z-index: 10;
+  width: min(340px, 42vw);
+  will-change: transform;               /* GPU compositing hint */
+  opacity: 0;                           /* animated in by GSAP  */
+}
+
+.car-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Radial glow behind the car */
+.car-glow {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212,242,65,0.10) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Wheel spoke spin — duration dynamically updated by JS */
+.wheel-spokes {
+  animation: wheelSpin 3s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes wheelSpin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ── 9. STATS ROW ──────────────────────────────────────────── */
+.stats-wrap {
+  position: absolute;
+  bottom: 52px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.stat {
+  flex: 1;
+  max-width: 220px;
+  padding: 20px 28px;
+  border-left: 1px solid var(--color-rule);
+  opacity: 0;                           /* animated in by GSAP  */
+  transform: translateY(22px);
+}
+
+.stat:last-child {
+  border-right: 1px solid var(--color-rule);
+}
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+  line-height: 1;
+}
+
+.stat-label {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+
+/* ── 10. SCROLL HINT ───────────────────────────────────────── */
+.scroll-hint {
+  position: absolute;
+  bottom: 52px;
+  right: 48px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;                           /* animated in by GSAP  */
+}
+
+.scroll-hint-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  writing-mode: vertical-rl;
+}
+
+.scroll-track {
+  width: 1px;
+  height: 48px;
+  background: var(--color-rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 50%;
+  background: var(--color-accent);
+  animation: scrollThumb 1.6s ease-in-out infinite;
+}
+
+@keyframes scrollThumb {
+  0%   { top: -50%; }
+  100% { top: 110%; }
+}
+
+
+/* ── 11. BELOW HERO SECTION ────────────────────────────────── */
+#below-hero {
+  min-height: 100vh;
+  background: var(--color-bg-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--color-rule);
+}
+
+.below-inner {
+  text-align: center;
+  padding: 40px;
+  opacity: 0;                           /* animated in by GSAP  */
+  transform: translateY(30px);
+}
+
+.below-inner h2 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 7rem);
+  letter-spacing: 0.08em;
+}
+
+.below-inner p {
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  max-width: 440px;
+  margin-inline: auto;
+  line-height: 1.7;
+}
+
+.cta-btn {
+  display: inline-block;
+  margin-top: 40px;
+  padding: 14px 44px;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.cta-btn:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+
+/* ── 12. RESPONSIVE ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 20px 24px;
+  }
+
+  .headline {
+    letter-spacing: 0.14em;
+  }
+
+  .stats-wrap {
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    max-width: 50%;
+  }
+
+  /* Hide scroll hint on small screens */
+  .scroll-hint {
+    display: none;
+  }
+}

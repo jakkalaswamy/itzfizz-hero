@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITZFIZZ — Hero Animation</title>
+
+  <!-- ── Google Fonts ── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- ── GSAP + ScrollTrigger (CDN) ── -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- ── Project Stylesheet ── -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+       PROGRESS BAR
+  ═══════════════════════════════════════════ -->
+  <div id="progress"></div>
+
+  <!-- ══════════════════════════════════════════
+       SCROLL SPACER
+       Gives scrollable height while hero stays sticky.
+       Height is controlled via CSS custom property.
+  ═══════════════════════════════════════════ -->
+  <div id="pin-spacer">
+
+    <!-- ══ HERO SECTION ══ -->
+    <section id="hero">
+
+      <!-- Top Navigation -->
+      <nav class="topbar" id="topbar">
+        <span class="logo">ITZFIZZ</span>
+        <ul class="nav-list">
+          <li><a href="#">Fleet</a></li>
+          <li><a href="#">Performance</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- ── Headline (characters injected by JS) ── -->
+      <div class="headline-wrap" id="headlineWrap">
+        <h1 class="headline" id="headline" aria-label="WELCOME ITZFIZZ">
+          <!-- JS will inject individual .ch > .ch-inner spans here -->
+        </h1>
+        <div class="hl-rule" id="hlRule"></div>
+      </div>
+
+      <!-- ── Main Visual: McLaren top-down SVG ── -->
+      <div class="car-wrap" id="carWrap">
+        <div class="car-glow"></div>
+
+        <svg
+          class="car-svg"
+          viewBox="0 0 340 600"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          aria-label="McLaren 720S top-down view"
+        >
+          <defs>
+            <radialGradient id="bodyGrad" cx="50%" cy="45%" r="50%">
+              <stop offset="0%"   stop-color="#282a3c" />
+              <stop offset="100%" stop-color="#111220" />
+            </radialGradient>
+            <radialGradient id="glassGrad" cx="50%" cy="38%" r="55%">
+              <stop offset="0%"   stop-color="rgba(170,225,255,0.32)" />
+              <stop offset="100%" stop-color="rgba(80,150,210,0.06)" />
+            </radialGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="shadow" x="-20%" y="-10%" width="140%" height="130%">
+              <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="rgba(0,0,0,0.8)" />
+            </filter>
+          </defs>
+
+          <!-- Ground shadow -->
+          <ellipse cx="170" cy="315" rx="125" ry="195"
+            fill="rgba(0,0,0,0.6)" filter="url(#shadow)" transform="translate(5,12)" />
+
+          <!-- Main body -->
+          <path d="M170 30 C186 30 212 40 228 58 L250 115 L260 185 L263 262 L258 342
+                   L246 402 L232 443 L218 470 C208 490 190 502 170 502
+                   C150 502 132 490 122 470 L108 443 L94 402 L82 342 L77 262
+                   L80 185 L90 115 L112 58 C128 40 154 30 170 30Z"
+            fill="url(#bodyGrad)" stroke="#232438" stroke-width="1.5" />
+
+          <!-- Body highlight -->
+          <path d="M170 42 C183 42 205 50 218 65 L238 118 L246 190 L248 262"
+            stroke="rgba(255,255,255,0.055)" stroke-width="22" stroke-linecap="round" fill="none" />
+
+          <!-- Spine line -->
+          <line x1="170" y1="62" x2="170" y2="480" stroke="rgba(255,255,255,0.035)" stroke-width="5" />
+
+          <!-- Canopy glass -->
+          <path d="M170 112 C188 112 210 120 220 138 L230 178 L232 232 L230 286
+                   L220 322 C210 338 188 344 170 344
+                   C152 344 130 338 120 322 L110 286 L108 232 L110 178
+                   L120 138 C130 120 152 112 170 112Z"
+            fill="url(#glassGrad)" stroke="rgba(160,215,255,0.18)" stroke-width="1" />
+          <line x1="170" y1="116" x2="170" y2="340"
+            stroke="rgba(150,210,255,0.1)" stroke-width="1.5" stroke-dasharray="4 7" />
+
+          <!-- Front nose -->
+          <path d="M144 56 Q170 30 196 56 L201 82 Q170 74 139 82Z"
+            fill="#181928" stroke="#2a2c40" stroke-width="1" />
+
+          <!-- Front splitter (accent colour) -->
+          <path d="M136 84 L204 84 L207 93 L133 93Z" fill="#d4f241" opacity="0.88" />
+
+          <!-- Headlights -->
+          <path d="M127 72 Q118 83 121 97 L140 94 L138 75Z"
+            fill="rgba(238,255,210,0.92)" filter="url(#glow)" />
+          <path d="M213 72 Q222 83 219 97 L200 94 L202 75Z"
+            fill="rgba(238,255,210,0.92)" filter="url(#glow)" />
+
+          <!-- DRL strips -->
+          <line x1="127" y1="80" x2="137" y2="80" stroke="rgba(212,242,65,0.8)"  stroke-width="2.5" />
+          <line x1="127" y1="86" x2="138" y2="86" stroke="rgba(212,242,65,0.5)"  stroke-width="1.5" />
+          <line x1="213" y1="80" x2="203" y2="80" stroke="rgba(212,242,65,0.8)"  stroke-width="2.5" />
+          <line x1="213" y1="86" x2="202" y2="86" stroke="rgba(212,242,65,0.5)"  stroke-width="1.5" />
+
+          <!-- Front aero wings -->
+          <path d="M127 84 Q93 92 72 118 L76 128 Q100 107 132 100Z" fill="#14152a" stroke="#252640" stroke-width="1" />
+          <path d="M213 84 Q247 92 268 118 L264 128 Q240 107 208 100Z" fill="#14152a" stroke="#252640" stroke-width="1" />
+          <line x1="85"  y1="104" x2="110" y2="97"  stroke="#1e2035" stroke-width="2" />
+          <line x1="255" y1="104" x2="230" y2="97"  stroke="#1e2035" stroke-width="2" />
+
+          <!-- Side skirts -->
+          <path d="M79 182 L68 202 L66 342 L77 362 L81 182Z" fill="#111222" stroke="#1c1e30" stroke-width="1" />
+          <rect x="68" y="220" width="4" height="100" rx="2" fill="rgba(212,242,65,0.14)" />
+          <path d="M261 182 L272 202 L274 342 L263 362 L259 182Z" fill="#111222" stroke="#1c1e30" stroke-width="1" />
+          <rect x="268" y="220" width="4" height="100" rx="2" fill="rgba(212,242,65,0.14)" />
+
+          <!-- Rear section -->
+          <path d="M122 470 L101 451 L86 421 L80 381 L82 342 L170 344 L258 342
+                   L260 381 L254 421 L239 451 L218 470
+                   C208 490 190 502 170 502 C150 502 132 490 122 470Z"
+            fill="#161728" stroke="#232438" stroke-width="1" />
+
+          <!-- Diffuser slots -->
+          <line x1="128" y1="478" x2="128" y2="494" stroke="#252640" stroke-width="2.5" />
+          <line x1="143" y1="482" x2="143" y2="498" stroke="#252640" stroke-width="2.5" />
+          <line x1="158" y1="484" x2="158" y2="500" stroke="#252640" stroke-width="2.5" />
+          <line x1="170" y1="485" x2="170" y2="501" stroke="#252640" stroke-width="2.5" />
+          <line x1="182" y1="484" x2="182" y2="500" stroke="#252640" stroke-width="2.5" />
+          <line x1="197" y1="482" x2="197" y2="498" stroke="#252640" stroke-width="2.5" />
+          <line x1="212" y1="478" x2="212" y2="494" stroke="#252640" stroke-width="2.5" />
+
+          <!-- Rear wing -->
+          <rect x="96" y="457" width="148" height="11" rx="3" fill="#1a1b2e" stroke="#252640" stroke-width="1" />
+          <rect x="93" y="452" width="9"   height="21" rx="2" fill="#1a1b2e" stroke="#252640" stroke-width="1" />
+          <rect x="238" y="452" width="9"  height="21" rx="2" fill="#1a1b2e" stroke="#252640" stroke-width="1" />
+
+          <!-- Taillights -->
+          <path d="M90 422 Q82 412 85 396 L106 400 L106 424Z"
+            fill="rgba(255,55,55,0.92)" filter="url(#glow)" />
+          <path d="M250 422 Q258 412 255 396 L234 400 L234 424Z"
+            fill="rgba(255,55,55,0.92)" filter="url(#glow)" />
+          <line x1="107" y1="410" x2="233" y2="410" stroke="rgba(255,70,70,0.3)" stroke-width="4" />
+
+          <!-- Exhausts -->
+          <ellipse cx="136" cy="492" rx="11" ry="6" fill="#0c0d1a" stroke="#252640" stroke-width="1.5" />
+          <ellipse cx="204" cy="492" rx="11" ry="6" fill="#0c0d1a" stroke="#252640" stroke-width="1.5" />
+          <ellipse cx="136" cy="492" rx="6" ry="3" fill="rgba(255,120,0,0.28)" filter="url(#glow)" />
+          <ellipse cx="204" cy="492" rx="6" ry="3" fill="rgba(255,120,0,0.28)" filter="url(#glow)" />
+
+          <!-- ── WHEELS ── -->
+
+          <!-- Front Left -->
+          <g class="wheel" id="wfl">
+            <ellipse cx="88" cy="158" rx="27" ry="40" fill="#0c0d18" stroke="#1e2030" stroke-width="2" />
+            <ellipse cx="88" cy="158" rx="19" ry="29" fill="#131424" stroke="#252640" stroke-width="1.5" />
+            <ellipse cx="88" cy="158" rx="7"  ry="10" fill="#1a1b2c" stroke="#363854" stroke-width="1" />
+            <g class="wheel-spokes" style="transform-origin:88px 158px">
+              <line x1="88" y1="130" x2="88" y2="140" stroke="#383a55" stroke-width="3" />
+              <line x1="88" y1="176" x2="88" y2="186" stroke="#383a55" stroke-width="3" />
+              <line x1="60"  y1="158" x2="70"  y2="158" stroke="#383a55" stroke-width="3" />
+              <line x1="106" y1="158" x2="116" y2="158" stroke="#383a55" stroke-width="3" />
+              <line x1="68" y1="138" x2="75" y2="145" stroke="#383a55" stroke-width="3" />
+              <line x1="101" y1="171" x2="108" y2="178" stroke="#383a55" stroke-width="3" />
+              <line x1="68"  y1="178" x2="75"  y2="171" stroke="#383a55" stroke-width="3" />
+              <line x1="101" y1="145" x2="108" y2="138" stroke="#383a55" stroke-width="3" />
+            </g>
+            <ellipse cx="88" cy="158" rx="14" ry="20" fill="none" stroke="rgba(255,80,0,0.1)" stroke-width="12" />
+          </g>
+
+          <!-- Front Right -->
+          <g class="wheel" id="wfr">
+            <ellipse cx="252" cy="158" rx="27" ry="40" fill="#0c0d18" stroke="#1e2030" stroke-width="2" />
+            <ellipse cx="252" cy="158" rx="19" ry="29" fill="#131424" stroke="#252640" stroke-width="1.5" />
+            <ellipse cx="252" cy="158" rx="7"  ry="10" fill="#1a1b2c" stroke="#363854" stroke-width="1" />
+            <g class="wheel-spokes" style="transform-origin:252px 158px">
+              <line x1="252" y1="130" x2="252" y2="140" stroke="#383a55" stroke-width="3" />
+              <line x1="252" y1="176" x2="252" y2="186" stroke="#383a55" stroke-width="3" />
+              <line x1="224" y1="158" x2="234" y2="158" stroke="#383a55" stroke-width="3" />
+              <line x1="270" y1="158" x2="280" y2="158" stroke="#383a55" stroke-width="3" />
+              <line x1="232" y1="138" x2="239" y2="145" stroke="#383a55" stroke-width="3" />
+              <line x1="265" y1="171" x2="272" y2="178" stroke="#383a55" stroke-width="3" />
+              <line x1="232" y1="178" x2="239" y2="171" stroke="#383a55" stroke-width="3" />
+              <line x1="265" y1="145" x2="272" y2="138" stroke="#383a55" stroke-width="3" />
+            </g>
+            <ellipse cx="252" cy="158" rx="14" ry="20" fill="none" stroke="rgba(255,80,0,0.1)" stroke-width="12" />
+          </g>
+
+          <!-- Rear Left -->
+          <g class="wheel" id="wrl">
+            <ellipse cx="88" cy="402" rx="28" ry="42" fill="#0c0d18" stroke="#1e2030" stroke-width="2" />
+            <ellipse cx="88" cy="402" rx="20" ry="31" fill="#131424" stroke="#252640" stroke-width="1.5" />
+            <ellipse cx="88" cy="402" rx="7"  ry="11" fill="#1a1b2c" stroke="#363854" stroke-width="1" />
+            <g class="wheel-spokes" style="transform-origin:88px 402px">
+              <line x1="88" y1="372" x2="88" y2="383" stroke="#383a55" stroke-width="3" />
+              <line x1="88" y1="421" x2="88" y2="432" stroke="#383a55" stroke-width="3" />
+              <line x1="59"  y1="402" x2="69"  y2="402" stroke="#383a55" stroke-width="3" />
+              <line x1="107" y1="402" x2="117" y2="402" stroke="#383a55" stroke-width="3" />
+              <line x1="67"  y1="381" x2="74"  y2="388" stroke="#383a55" stroke-width="3" />
+              <line x1="102" y1="416" x2="109" y2="423" stroke="#383a55" stroke-width="3" />
+              <line x1="67"  y1="423" x2="74"  y2="416" stroke="#383a55" stroke-width="3" />
+              <line x1="102" y1="388" x2="109" y2="381" stroke="#383a55" stroke-width="3" />
+            </g>
+            <ellipse cx="88" cy="402" rx="15" ry="22" fill="none" stroke="rgba(255,80,0,0.1)" stroke-width="12" />
+          </g>
+
+          <!-- Rear Right -->
+          <g class="wheel" id="wrr">
+            <ellipse cx="252" cy="402" rx="28" ry="42" fill="#0c0d18" stroke="#1e2030" stroke-width="2" />
+            <ellipse cx="252" cy="402" rx="20" ry="31" fill="#131424" stroke="#252640" stroke-width="1.5" />
+            <ellipse cx="252" cy="402" rx="7"  ry="11" fill="#1a1b2c" stroke="#363854" stroke-width="1" />
+            <g class="wheel-spokes" style="transform-origin:252px 402px">
+              <line x1="252" y1="372" x2="252" y2="383" stroke="#383a55" stroke-width="3" />
+              <line x1="252" y1="421" x2="252" y2="432" stroke="#383a55" stroke-width="3" />
+              <line x1="223" y1="402" x2="233" y2="402" stroke="#383a55" stroke-width="3" />
+              <line x1="271" y1="402" x2="281" y2="402" stroke="#383a55" stroke-width="3" />
+              <line x1="231" y1="381" x2="238" y2="388" stroke="#383a55" stroke-width="3" />
+              <line x1="266" y1="416" x2="273" y2="423" stroke="#383a55" stroke-width="3" />
+              <line x1="231" y1="423" x2="238" y2="416" stroke="#383a55" stroke-width="3" />
+              <line x1="266" y1="388" x2="273" y2="381" stroke="#383a55" stroke-width="3" />
+            </g>
+            <ellipse cx="252" cy="402" rx="15" ry="22" fill="none" stroke="rgba(255,80,0,0.1)" stroke-width="12" />
+          </g>
+
+        </svg>
+      </div>
+      <!-- /car-wrap -->
+
+      <!-- ── Impact Statistics Row ── -->
+      <div class="stats-wrap" id="statsWrap">
+        <div class="stat">
+          <div class="stat-num">58%</div>
+          <div class="stat-label">Increase in<br />pick up point use</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">23%</div>
+          <div class="stat-label">Decreased in<br />customer phone calls</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">27%</div>
+          <div class="stat-label">Increase in<br />pick up point use</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">40%</div>
+          <div class="stat-label">Decreased in<br />customer phone calls</div>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="scroll-hint" id="scrollHint">
+        <span class="scroll-hint-label">Scroll</span>
+        <div class="scroll-track">
+          <div class="scroll-thumb"></div>
+        </div>
+      </div>
+
+    </section>
+    <!-- /hero -->
+
+  </div>
+  <!-- /pin-spacer -->
+
+
+  <!-- ══════════════════════════════════════════
+       BELOW HERO SECTION
+  ═══════════════════════════════════════════ -->
+  <section id="below-hero">
+    <div class="below-inner" id="belowInner">
+      <h2>DRIVE THE FUTURE</h2>
+      <p>Next-generation performance, engineered for those who demand more from every road.</p>
+      <a href="#" class="cta-btn">Explore Fleet</a>
+    </div>
+  </section>
+
+
+  <!-- ── Project Script ── -->
+  <script src="script.js"></script>
+
+</body>
+</html>
